@@ -1,0 +1,88 @@
+
+*** arguments:
+auto_timestamp_resolution:	True
+avi_frame_rate:	30
+batch_size:	8
+crop:	None
+cs_lambda_pixels:	None
+cs_tau_p_ms:	None
+cutoff_hz:	300
+ddd_output:	False
+disable_slomo:	True
+dvs1024:	False
+dvs128:	False
+dvs240:	False
+dvs346:	False
+dvs640:	False
+dvs_aedat2:	None
+dvs_aedat4:	None
+dvs_emulator_seed:	0
+dvs_exposure:	['duration', '0.01']
+dvs_h5:	output_events.h5
+dvs_params:	None
+dvs_text:	None
+dvs_vid:	dvs-video.avi
+dvs_vid_full_scale:	2
+hdr:	False
+input:	/mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/source_video/my_video.mp4
+input_frame_rate:	None
+input_slowmotion_factor:	1.0
+label_signal_noise:	False
+leak_jitter_fraction:	0.1
+leak_rate_hz:	0.01
+neg_thres:	0.2
+no_preview:	True
+noise_rate_cov_decades:	0.1
+output_folder:	/mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/v2e-output
+output_height:	720
+output_in_place:	False
+output_width:	1280
+overwrite:	True
+photoreceptor_noise:	False
+pos_thres:	0.2
+record_single_pixel_states:	None
+refractory_period:	0.0005
+save_dvs_model_state:	False
+scidvs:	False
+shot_noise_rate_hz:	0.001
+show_dvs_model_state:	None
+sigma_thres:	0.03
+skip_video_output:	False
+slomo_model:	/mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/v2e/input/SuperSloMo39.ckpt
+slomo_stats_plot:	False
+start_time:	None
+stop_time:	None
+synthetic_input:	None
+timestamp_resolution:	None
+unique_output_folder:	True
+vid_orig:	video_orig.avi
+vid_slomo:	video_slomo.avi
+
+*** command line:
+ /home/jiazeyu/jiazeyu123/envs/data_prep/bin/v2e -i ./source_video/my_video.mp4 --overwrite --pos_thres=0.2 --neg_thres=0.2 --sigma_thres=0.03 --output_width 1280 --output_height 720 --disable_slomo --output_folder v2e-output --dvs_h5 output_events.h5 --no_preview2026-04-27 16:42:46,752 - v2e - [1;34mINFO[1;0m - opening video input file /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/source_video/my_video.mp4
+2026-04-27 16:42:46,767 - v2e - [1;31mWARNING[1;0m - slomo interpolation disabled by command line option; output DVS timestamps will have source frame interval resolution
+2026-04-27 16:42:46,767 - v2e - [1;34mINFO[1;0m - Source video /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/source_video/my_video.mp4 has total 667 frames with total duration 2.80s. 
+Source video is 237.98fps with slowmotion_factor 1 (frame interval 4.20ms),
+Will convert 667 frames 0 to 666
+(From 0.0s to 2.7985979010494755s, duration 2.7985979010494755s)
+2026-04-27 16:42:46,768 - v2e - [1;34mINFO[1;0m - v2e DVS video will have constant-duration frames 
+at 100fps (accumulation time 10ms), 
+DVS video will have 279.0 frames with duration 2.79s and playback duration 9.30s
+
+2026-04-27 16:42:46,805 - v2e - [1;34mINFO[1;0m - processing frames 0 to 666 from video input
+2026-04-27 16:42:46,807 - v2e - [1;34mINFO[1;0m - Input video /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/source_video/my_video.mp4 has W=1920 x H=1080 frames each with 3 channels
+2026-04-27 16:42:46,807 - v2e - [1;34mINFO[1;0m - *** Stage 1/3: Resizing 667 input frames to output size (with possible RGB to luma conversion)
+2026-04-27 16:42:46,871 - v2e - [1;34mINFO[1;0m - 
+Converting input frames from RGB color to luma
+2026-04-27 16:42:52,129 - v2e - [1;34mINFO[1;0m - *** Stage 2/3:turning npy frame files to png from /tmp/tmpawxbvda9
+2026-04-27 16:42:58,995 - v2e - [1;34mINFO[1;0m - *** Stage 3/3: emulating DVS events from 667 frames
+2026-04-27 16:44:46,415 - v2e - [1;34mINFO[1;0m - generated total 101.16M events (50.72M on, 50.45M off)
+2026-04-27 16:44:46,416 - v2e - [1;34mINFO[1;0m - Avg event rate for N=921600 px and total time =2.799 s
+	Total: 36.15MHz (18.12MHz on, 18.03MHz off)
+	Per pixel:  39.22Hz (19.66Hz on, 19.56Hz off)
+2026-04-27 16:44:46,427 - v2e - [1;34mINFO[1;0m - generating desktop notification
+2026-04-27 16:44:46,510 - v2e - [1;34mINFO[1;0m - could not show notification: No usable implementation found!
+2026-04-27 16:44:46,511 - v2e - [1;34mINFO[1;0m - showing /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/v2e-output in desktop
+2026-04-27 16:44:46,567 - v2e - [1;31mWARNING[1;0m - Desktop 'X11' not supported (neither DESKTOP_LAUNCH nor os.startfile could be used): could not open /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/v2e-output in desktop
+2026-04-27 16:44:46,568 - v2e - [1;34mINFO[1;0m - done processing 1334 frames in 119.66s (11.15fr/s)
+ **************** see output folder /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/v2e-output

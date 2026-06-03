@@ -1,0 +1,24 @@
+__pycache__/
+.vscode/
+.idea/
+.eggs/
+basicsr.egg-info/
+=1.2.0
+
+# Training/data artifacts
+datasets/
+experiments/
+results/
+tb_logger/
+
+# Large generated/test media
+*.h5
+*.pth
+*.pt
+*.state
+*.mp4
+*.avi
+*.png
+*.jpg
+*.jpeg
+mafnet_test_pipeline/v2e/

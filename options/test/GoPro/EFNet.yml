@@ -1,0 +1,50 @@
+# general settings
+name: MAFNet_Full_Train_12H
+model_type: ImageEventRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 10
+
+# dataset and data loader settings
+datasets:
+  test:
+    name: GoPro
+    type: H5ImageDataset
+
+    # 👇 已经帮你转换成了 WSL 绝对路径！
+    dataroot: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/datasets/GOPRO/test
+
+    norm_voxel: true
+    return_voxel: true
+    return_gt_frame: true  # 帮你开启了生成高清原图对比！
+    return_mask: true
+    use_mask: true
+
+    crop_size: ~
+    use_flip: false
+    use_rot: false
+    io_backend:
+      type: h5
+
+dataset_name: GoPro
+
+# network structures
+network_g:
+  type: MAFNet
+  img_channels: 3
+  ev_channels: 6          # 👈 防雷区：保持 6 不变
+  base_dim: 64
+
+# path
+path:
+  # 指向你辛辛苦苦炼出来的 6000 步模型！
+  pretrain_network_g: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/experiments/EFNet_experiment/models/net_g_6000.pth
+  strict_load_g: true
+  resume_state: ~
+
+# validation settings
+val:
+  save_img: true
+  grids: ~
+  crop_size: ~
+  rgb2bgr: false

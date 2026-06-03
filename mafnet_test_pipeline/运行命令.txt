@@ -1,0 +1,15 @@
+cd /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline
+
+conda activate data_prep
+
+pkill -9 -f python ; v2e -i ./source_video/my_video.mp4 --overwrite --pos_thres=0.2 --neg_thres=0.2 --sigma_thres=0.03 --output_width 1280 --output_height 720 --disable_slomo --output_folder v2e-output --dvs_h5 output_events.h5 --no_preview
+
+python build_dataset.py
+
+cd /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main
+
+conda activate mafnet
+
+export PYTHONPATH=./ && python basicsr/test.py -opt options/test/GoPro/test_my.yml
+
+ffmpeg -framerate 30 -i results/MAFNet_Test_MyVideo/visualization/MyCustomVideo/image%09d.png -c:v libx264 -pix_fmt yuv420p output_restored.mp4

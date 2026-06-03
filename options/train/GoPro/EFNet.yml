@@ -1,0 +1,128 @@
+# general settings
+name: EFNet_experiment # add 'debug' for quick debug
+model_type: ImageEventRestorationModel
+scale: 1
+num_gpu:  1 #4
+manual_seed: 10
+
+datasets:
+  train:
+    name: gopro-h5-train
+    type: H5ImageDataset
+
+    # dataroot: ./datasets/GoPro_scer/train
+    dataroot: ./datasets/GOPRO/train
+
+    # keep true if use events
+    norm_voxel: true
+    return_voxel: true
+
+    return_mask: true
+    use_mask: true
+
+    filename_tmpl: '{}'
+    io_backend:
+      type: h5
+
+    crop_size: 256
+    use_flip: true
+    use_rot: true
+
+    # data loader settings
+    use_shuffle: true
+    num_worker_per_gpu: 2
+    batch_size_per_gpu: 2
+    dataset_enlarge_ratio: 4  # accelarate, equals to the num_gpu
+    prefetch_mode: cpu    # 👈 已恢复：开启 CPU 预读
+    num_prefetch_queue: 2 # 👈 已恢复：预读队列
+
+  val:
+    name: gopro-h5-test
+    type: H5ImageDataset
+
+    # dataroot: ./datasets/test
+    dataroot: ./datasets/GOPRO/test # for debug
+
+    norm_voxel: true
+    return_voxel: true
+    return_mask: true
+    use_mask: true
+
+    io_backend:
+      type: h5
+
+    crop_size: ~
+    use_flip: false
+    use_rot: false
+
+dataset_name: GoPro
+
+# network structures
+network_g:
+  type: MAFNet
+  img_channels: 3
+  ev_channels: 6          # 👈 防雷区：保持 6 不变
+  base_dim: 64
+
+# path
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  resume_state: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/experiments/EFNet_experiment/training_states/4000.state
+  training_states: ~ # save current trainig model states, for resume
+
+# training settings
+train:
+  optim_g:
+    type: AdamW
+    lr: !!float 3.5e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: TrueCosineAnnealingLR
+    T_max: 200000
+    eta_min: !!float 1e-7
+
+  total_iter: 6000        # 👈 已修改：强行设定为 6000 步（约 3 小时闭环）
+  warmup_iter: -1 # no warm up
+
+  # losses
+  pixel_opt:
+    type: CharbonnierLoss
+    loss_weight: 1.0
+    reduction: mean
+    eps: !!float 1e-3     # 👈 防雷区：保持 !!float 强制浮点数
+
+# validation settings
+val:
+  val_freq: 2000.0        # 👈 已修改：每 2000 步（约1个多小时）跑一次验证出图
+  save_img: true          # 👈 保持出图
+  grids: ~
+  crop_size: ~
+  max_minibatch: 8
+
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+
+# logging settings
+logger:
+  print_freq: 200         # 每 200 步打印一次 Loss
+  save_checkpoint_freq: 2000.0 # 👈 已修改：每 2000 步保存一次权重 .pth
+  use_tb_logger: true
+#  wandb:
+#    project: your_project_name
+#    resume_id: x
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500

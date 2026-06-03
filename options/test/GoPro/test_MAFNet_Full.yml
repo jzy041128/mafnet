@@ -1,0 +1,55 @@
+# general settings
+name: test_MAFNet_Full_60K  # 专属名字，出图会保存在这个文件夹下
+model_type: ImageEventRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 10
+
+# dataset and data loader settings
+datasets:
+  test:
+    name: GoPro
+    type: H5ImageDataset
+    dataroot: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/datasets/GOPRO/test
+    norm_voxel: true
+    return_voxel: true
+    return_gt_frame: true
+    return_mask: true
+    use_mask: true
+    crop_size: ~
+    use_flip: false
+    use_rot: false
+    io_backend:
+      type: h5
+
+dataset_name: GoPro
+
+# network structures
+network_g:
+  type: MAFNet
+  img_channels: 3
+  ev_channels: 6
+  base_dim: 64
+
+# path
+path:
+  # 👇 精准指向完全体 60,000 步的最终权重
+  pretrain_network_g: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/experiments/MAFNet_Full_Train_12H/models/net_g_60000.pth
+  strict_load_g: true
+  resume_state: ~
+
+# validation settings
+val:
+  save_img: true      # 开启出图，供你肉眼对比
+  grids: ~
+  crop_size: ~
+  rgb2bgr: true
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false

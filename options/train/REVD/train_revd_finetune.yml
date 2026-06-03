@@ -1,0 +1,97 @@
+# general settings
+name: MAFNet_REVD_Finetune_10K  # 新的实验名称，独立保存结果
+model_type: ImageEventRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 10
+
+datasets:
+  train:
+    name: revd-train
+    type: VoxelnpzPngSingleDeblurDataset # 👈 使用我们改好的万能读取类
+    
+    # 👇 请确保你把 REVD 的 train 数据放到了这个路径下
+    dataroot: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/datasets/REVD/train
+    dataroot_voxel: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/datasets/REVD/train/warped_events
+    
+    voxel_bins: 6
+    norm_voxel: true     # 👈 必须开启，和预训练保持一致
+    return_voxel: true
+    return_mask: true
+    use_mask: true       # 👈 开启掩码，过滤真实背景底噪
+    
+    gt_size: 256         # 训练时裁剪成 256x256，保护 12GB 显存
+    use_flip: true
+    use_rot: true
+    use_shuffle: true
+    
+    num_worker_per_gpu: 0 # 👈 0 进程，防止 WSL 系统内存泄漏爆炸
+    batch_size_per_gpu: 1 # 👈 批次降为 1，绝对防止 OOM
+    dataset_enlarge_ratio: 1
+    prefetch_mode: cpu
+    num_prefetch_queue: 1
+
+dataset_name: REVD
+
+# network structures
+network_g:
+  type: MAFNet
+  img_channels: 3
+  ev_channels: 6
+  base_dim: 64
+
+# path
+path:
+  # 👇 核心 1：挂载你 15 万步的“满级大脑”
+  pretrain_network_g: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/experiments/MAFNet_Full_Train_12H/models/net_g_150000.pth
+  strict_load_g: true
+  resume_state: ~        # 👈 核心 2：必须留空！因为我们要重置优化器状态，不能接着 GoPro 的惯性跑
+
+# training settings
+train:
+  optim_g:
+    type: AdamW
+    lr: !!float 1e-5     # 👈 核心 3：学习率暴降！从 3.5e-4 降到 1e-5，防止灾难性遗忘
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: TrueCosineAnnealingLR
+    T_max: 10000
+    eta_min: !!float 1e-7
+
+  total_iter: 10000      # 👈 核心 4：微调只需 10000 步，见好就收
+  warmup_iter: -1
+
+  pixel_opt:
+    type: CharbonnierLoss
+    loss_weight: 1.0
+    reduction: mean
+    eps: !!float 1e-3
+
+# validation settings
+val:
+  val_freq: 500000.0     # 保持冻结验证，全力训练
+  save_img: false
+  grids: ~
+  crop_size: ~
+  max_minibatch: 8
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+
+# logging settings
+logger:
+  print_freq: 100
+  save_checkpoint_freq: 2000.0 # 每 2000 步保存一次权重，方便你随时停下来测
+  use_tb_logger: true
+
+dist_params:
+  backend: nccl
+  port: 29500

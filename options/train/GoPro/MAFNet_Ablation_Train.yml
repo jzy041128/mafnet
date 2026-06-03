@@ -1,0 +1,107 @@
+# general settings
+name: MAFNet_Ablation_Train_60K  # 👈 换了个名字，它会生成一个全新的独立文件夹
+model_type: ImageEventRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 10
+
+datasets:
+  train:
+    name: gopro-h5-train
+    type: H5ImageDataset
+    dataroot: ./datasets/GOPRO/train
+    norm_voxel: true
+    return_voxel: true
+    return_mask: true
+    use_mask: true
+    filename_tmpl: '{}'
+    io_backend:
+      type: h5
+    crop_size: 256
+    use_flip: true
+    use_rot: true
+    use_shuffle: true
+    num_worker_per_gpu: 2
+    batch_size_per_gpu: 2
+    dataset_enlarge_ratio: 4
+    prefetch_mode: cpu
+    num_prefetch_queue: 2
+
+  val:
+    name: gopro-h5-test
+    type: H5ImageDataset
+    dataroot: ./datasets/GOPRO/test
+    norm_voxel: true
+    return_voxel: true
+    return_mask: true
+    use_mask: true
+    io_backend:
+      type: h5
+    crop_size: ~
+    use_flip: false
+    use_rot: false
+
+dataset_name: GoPro
+
+# network structures
+network_g:
+  type: MAFNet
+  img_channels: 3
+  ev_channels: 6
+  base_dim: 64
+
+# path
+path:
+  pretrain_network_g: ~
+  resume_state: ~     # 👈 保证从第 0 步开局
+  strict_load_g: true
+  training_states: ~
+
+# training settings
+train:
+  optim_g:
+    type: AdamW
+    lr: !!float 3.5e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: TrueCosineAnnealingLR
+    T_max: 60000      # 👈 对齐消融实验的终点
+    eta_min: !!float 1e-7
+
+  total_iter: 60000   # 👈 跑到 6 万步准时刹车！
+  warmup_iter: -1
+
+  pixel_opt:
+    type: CharbonnierLoss
+    loss_weight: 1.0
+    reduction: mean
+    eps: !!float 1e-3
+
+# validation settings
+val:
+  val_freq: 500000.0  # 👈 依然冻结漫长的验证
+  save_img: false
+  grids: ~
+  crop_size: ~
+  max_minibatch: 8
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+
+# logging settings
+logger:
+  print_freq: 200
+  save_checkpoint_freq: 2000.0
+  use_tb_logger: true
+
+dist_params:
+  backend: nccl
+  port: 29500

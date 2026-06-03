@@ -1,0 +1,51 @@
+# general settings
+name: MAFNet_Test_MyVideo   # 👈 名字已改，旧结果安全！
+model_type: ImageEventRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 10
+
+# dataset and data loader settings
+datasets:
+  test:
+    name: MyCustomVideo
+    type: H5ImageDataset
+
+    # 👈 指向我们刚做好的 3.4 亿事件包
+    dataroot: /mnt/c/Users/Yang/Desktop/mafnet_test_pipeline/dataset_list.txt
+
+    norm_voxel: true
+    return_voxel: true
+    return_gt_frame: false  # 👈 已关闭：野外真实视频没有高清原图
+    return_mask: false      # 👈 已关闭：无掩码
+    use_mask: false         # 👈 已关闭：无掩码
+
+    crop_size: ~
+    use_flip: false
+    use_rot: false
+    io_backend:
+      type: h5
+
+dataset_name: MyCustomVideo
+
+# network structures
+network_g:
+  type: MAFNet
+  img_channels: 3
+  ev_channels: 6          
+  base_dim: 64
+
+# path
+path:
+  pretrain_network_g: /mnt/c/Users/Yang/Desktop/mafnet/EFNet-main/experiments/MAFNet_Full_Train_12H/models/net_g_150000.pth
+  strict_load_g: true
+  resume_state: ~
+
+# validation settings
+val:
+  save_img: true
+  grids: true          # 重新开启切片
+  crop_size: 400       # 400 是兼顾速度和拼缝的完美尺寸
+  max_minibatch: 3     # 👈 核心绝杀：修复 Bug！强迫显卡每次只吞 1 块！
+  rgb2bgr: false
+  num_worker_per_gpu: 0
